@@ -50,6 +50,7 @@ class AudioEngine:
         self.stop_event.clear()
         self.gains = config.gains.copy()
         self.error = ''
+        self.stats = {}
         self.state = 'starting'
         self.thread = threading.Thread(target=self._run, args=(config,), daemon=False, name='AudioEngine')
         self.thread.start()
@@ -117,10 +118,17 @@ class AudioEngine:
                 stream.start_stream()
             self.state = 'running'
             self.error = ''
+            next_check = time.monotonic() + 2
             test_stream = None
             test_remaining = 0
             test_position = 0
             while not self.stop_event.is_set():
+                if time.monotonic() >= next_check:
+                    from pycaw.pycaw import AudioUtilities
+                    present = {d.id for d in AudioUtilities.GetAllDevices(data_flow=0, device_state=1)}
+                    if not {config.source, *config.outputs}.issubset(present):
+                        raise RuntimeError('Selected endpoint disconnected')
+                    next_check = time.monotonic() + 2
                 if not all(s.is_active() for s in streams):
                     raise RuntimeError('Audio device stream became inactive')
                 if self.test_requested.is_set():
