@@ -42,6 +42,7 @@ class AudioEngine:
         self.gains = [1., 1.]
         self.global_gain = 1.
         self.test_requested = threading.Event()
+        self.reconnects = 0
 
     def start(self, config: RouteConfig) -> None:
         config.validate()
@@ -51,6 +52,7 @@ class AudioEngine:
         self.gains = config.gains.copy()
         self.error = ''
         self.stats = {}
+        self.reconnects = 0
         self.state = 'starting'
         self.thread = threading.Thread(target=self._run, args=(config,), daemon=False, name='AudioEngine')
         self.thread.start()
@@ -67,6 +69,7 @@ class AudioEngine:
                 try:
                     self._session(config)
                 except Exception as exc:
+                    self.reconnects += 1
                     logging.exception('Audio session failed')
                     self.error = str(exc)
                     self.state = 'reconnecting'
@@ -155,9 +158,12 @@ class AudioEngine:
                 try:
                     raw = incoming.get(timeout=.1)
                 except queue.Empty:
-                    if time.monotonic() - last_capture > 5:
-                        # Some WASAPI drivers stop callbacks during digital silence; reopen safely.
-                        raise RuntimeError('No loopback callbacks for 5 seconds (silence or disconnection)')
+                    # WASAPI legitimately suspends loopback callbacks during digital silence.
+                    # Endpoint presence and stream activity are checked separately above.
+                    self.stats = {**counts, 'rate': capture_rate, 'source_peak': 0.,
+                                  'routes': [r.snapshot() for r in routers],
+                                  'silent_seconds': time.monotonic() - last_capture,
+                                  'driver_ms': [s.get_output_latency() * 1000 for s in streams[:-1]]}
                     continue
                 block = np.frombuffer(raw, dtype=np.float32).reshape(-1, source.capture_channels)
                 for router in routers:
