@@ -46,11 +46,13 @@ class DeviceCard(QGroupBox):
         self.delay.setRange(0, 1000)
         self.delay.setSuffix(' ms')
         row.addWidget(self.delay)
+        self.quick_buttons = []
         for step in (-10, -1, 1, 10):
             button = QPushButton(f'{step:+}')
             button.setMaximumWidth(45)
             button.clicked.connect(lambda checked=False, s=step: self.delay.setValue(self.delay.value() + s))
             row.addWidget(button)
+            self.quick_buttons.append(button)
         layout.addLayout(row)
         self.detail = QLabel('—')
         self.detail.setWordWrap(True)
@@ -89,7 +91,9 @@ class MainWindow(QMainWindow):
         header.addStretch()
         self.status = QLabel()
         header.addWidget(self.status)
-        self.preferences = QPushButton('⚙')
+        self.preferences = QPushButton()
+        self.preferences.setIcon(QIcon(asset('settings.svg')))
+        self.preferences.setAccessibleName('Settings')
         header.addWidget(self.preferences)
         layout.addLayout(header)
         self.subtitle = QLabel()
@@ -164,6 +168,7 @@ class MainWindow(QMainWindow):
         form.addRow(self.resume)
         form.addRow(self.diagnostic)
         layout.addWidget(self.advanced)
+        self.advanced.hide()
         self.error = QLabel()
         self.error.setWordWrap(True)
         self.error.setStyleSheet('color: #ec9b85')
@@ -244,6 +249,8 @@ class MainWindow(QMainWindow):
         virtual = self.mode.currentIndex() == 1
         self.source.setVisible(virtual)
         self.primary.delay.setEnabled(virtual)
+        for button in self.primary.quick_buttons:
+            button.setEnabled(virtual)
         self.primary.mute.setEnabled(virtual)
         self.global_volume.setEnabled(virtual)
         self.limits.setText(self.tr2(
@@ -259,6 +266,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(f'''
             QWidget {{ background: {bg}; color: {fg}; font-family: 'Segoe UI'; font-size: 13px; }}
             QLabel#brand {{ font-size: 30px; font-weight: 700; }}
+            QGroupBox QLabel, QGroupBox QCheckBox, QGroupBox QSlider {{ background: transparent; }}
             QGroupBox {{ background: {panel}; border: 1px solid {border}; border-radius: 16px; margin-top: 12px; padding: 22px 16px 14px; font-weight: 600; }}
             QGroupBox::title {{ subcontrol-origin: margin; left: 18px; }}
             QComboBox, QSpinBox, QPushButton {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; padding: 9px; }}
@@ -288,6 +296,11 @@ class MainWindow(QMainWindow):
     def populate(self, devices):
         self.devices = devices
         desired = getattr(self, 'pending_devices', {})
+        if not desired.get('primary') and self.primary.device.count() == 0:
+            from pycaw.pycaw import AudioUtilities
+            default = AudioUtilities.GetSpeakers()
+            if default:
+                desired['primary'] = default.id
         for key, combo in [('primary', self.primary.device), ('secondary', self.secondary.device), ('source', self.source)]:
             selected = desired.get(key) or combo.currentData()
             combo.blockSignals(True)
@@ -368,10 +381,15 @@ class MainWindow(QMainWindow):
         for widget in (self.mode, self.source, self.primary.device, self.secondary.device, self.secondary.delay, self.buffer, self.block, self.rate, self.preset, self.profile):
             widget.setEnabled(not active)
         self.primary.delay.setEnabled(not active and self.mode.currentIndex() == 1)
+        for card in (self.primary, self.secondary):
+            for button in card.quick_buttons:
+                button.setEnabled(card.delay.isEnabled())
         if state != self.last_state:
             if state == 'reconnecting' and hasattr(self, 'tray'):
                 self.tray.notify(self.tr2('Utracono strumień. Próba ponownego połączenia.', 'Stream lost. Reconnecting.'))
             self.last_state = state
+            if state in ('reconnecting', 'running'):
+                self.refresh()
         if self.engine.error:
             self.error.setText(self.engine.error)
         elif state == 'running':
@@ -452,6 +470,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self.persist()
+        if self.quitting and not (self.engine.thread and self.engine.thread.is_alive()):
+            event.accept()
+            return
         if hasattr(self, 'tray') and self.tray.available() and not self.quitting:
             self.hide()
             event.ignore()

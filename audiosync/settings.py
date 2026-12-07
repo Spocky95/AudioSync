@@ -17,6 +17,16 @@ class SettingsManager:
             if not isinstance(loaded, dict):
                 raise ValueError('Settings must be an object')
             self.data = loaded
+            last = self.data.get('last', {})
+            if not isinstance(last, dict):
+                self.data['last'] = {}
+            else:
+                for key, default in [('delays', [0, 0]), ('volumes', [100, 100]), ('mutes', [False, False])]:
+                    value = last.get(key, default)
+                    if not isinstance(value, list) or len(value) != 2 or not all(isinstance(v, (int, float)) for v in value):
+                        last[key] = default
+            if not isinstance(self.data.get('profiles', {}), dict):
+                self.data['profiles'] = {}
         except FileNotFoundError:
             pass
         except (ValueError, OSError):
@@ -34,7 +44,7 @@ class SettingsManager:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run') as key:
                 winreg.QueryValueEx(key, 'AudioSync')
             return True
-        except FileNotFoundError:
+        except OSError:
             return False
 
     @staticmethod
