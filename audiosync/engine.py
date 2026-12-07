@@ -81,6 +81,7 @@ class AudioEngine:
         incoming: queue.Queue = queue.Queue(maxsize=32)
         counts = {'capture_drops': 0, 'capture_flags': 0}
         last_capture = time.monotonic()
+        test_stream = None
         try:
             devices = {d.id: d for d in DeviceManager().enumerate(audio)}
             source = devices[config.source]
@@ -139,7 +140,6 @@ class AudioEngine:
                         return np.repeat(samples[:, None], 2, axis=1).tobytes(), (pa.paComplete if test_remaining <= 0 else pa.paContinue)
                     if test_stream:
                         test_stream.close()
-                        streams.remove(test_stream)
                     test_stream = audio.open(format=pa.paFloat32, channels=2, rate=capture_rate,
                                              output=True, output_device_index=source.index,
                                              stream_callback=pulse, frames_per_buffer=config.block)
@@ -158,9 +158,12 @@ class AudioEngine:
                               'source_peak': float(np.max(np.abs(block))) if block.size else 0.,
                               'routes': [r.snapshot() for r in routers],
                               'driver_ms': [s.get_output_latency() * 1000 for s in streams[:-1]]}
-            if test_stream:
-                test_stream.close()
         finally:
+            if test_stream:
+                try:
+                    test_stream.close()
+                except Exception:
+                    logging.exception('Test stream close failed')
             for stream in reversed(streams):
                 try:
                     stream.close()
