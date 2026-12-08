@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-08
+
+- Uruchamianie przez `run.bat` nie pozostawia terminala w tle (pythonw).
+- Dodano `AudioSync.vbs` do uruchamiania kodu źródłowego bez okna konsoli.
+
 ## 0.1.0 — 2026-12-07
 
 - WASAPI loopback, Core Audio endpoint IDs, podstawowy mirror i opcjonalne dwa wyjścia z niezależnego źródła.

@@ -5,7 +5,7 @@ Aplikacja desktopowa dla **Windows 11 x64 / Python 3.12**. Przechwytuje wybrane 
 ## Uruchomienie
 
 1. Uruchom `setup.bat` (Python 3.12 x64 musi być zainstalowany wraz z launcherem `py`). Zależności trafiają do `.venv`.
-2. Uruchom `run.bat`. Przy pierwszym starcie wybierane jest główne urządzenie multimedialne Windows.
+2. Uruchom `AudioSync.vbs` — otwiera aplikację bez terminala. Alternatywnie `run.bat` uruchamia teraz `pythonw.exe` i natychmiast zamyka swoje okno (może krótko mignąć). Przy pierwszym starcie wybierane jest główne urządzenie multimedialne Windows.
 3. Wybierz **urządzenie główne, na którym aplikacje już odtwarzają dźwięk**, i inne urządzenie dodatkowe. Kliknij **Start**.
 4. Zamknięcie okna pozostawia aplikację w zasobniku. Menu zasobnika → **Zakończ** zwalnia strumienie i kończy proces.
 
