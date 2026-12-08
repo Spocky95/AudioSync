@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 from PySide6.QtCore import Qt, QTimer, QPropertyAnimation
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QPalette, QColor
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QComboBox, QSlider, QSpinBox, QProgressBar, QGroupBox,
     QFormLayout, QCheckBox, QMessageBox, QScrollArea, QGraphicsOpacityEffect)
@@ -262,23 +262,69 @@ class MainWindow(QMainWindow):
 
     def apply_theme(self):
         light = self.theme.currentIndex() == 1
-        bg, panel, fg, border = ('#f2f5f7', '#ffffff', '#18252b', '#d2dde1') if light else ('#101418', '#1b2229', '#ecf3f5', '#303c46')
+        bg, panel, fg, border = ('#f1f5f9', '#ffffff', '#1e293b', '#cbd5e1') if light else ('#101418', '#1b2229', '#ecf3f5', '#303c46')
+        accent = '#0f766e' if light else '#52d8bc'
+        muted = '#526477' if light else '#a7b9c9'
+        inactive = '#e9eef3' if light else '#202930'
+        inactive_text = '#778698' if light else '#73818b'
+        hover = '#edf7f6' if light else '#253740'
+        track = '#d7e1e9' if light else '#303c46'
+        down = Path(asset('chevron-down.svg')).as_posix()
+        up = Path(asset('chevron-up.svg')).as_posix()
+        check = Path(asset('check.svg')).as_posix()
+        # Native Windows styles may retain dark-system colors in light controls.
+        # Fusion plus an explicit palette also covers popups and message boxes.
+        app = QApplication.instance()
+        if app.style().objectName().lower() != 'fusion':
+            app.setStyle('Fusion')
+        palette = QPalette()
+        for role, color in ((QPalette.ColorRole.Window, bg), (QPalette.ColorRole.Base, panel),
+                            (QPalette.ColorRole.AlternateBase, bg), (QPalette.ColorRole.Button, panel),
+                            (QPalette.ColorRole.WindowText, fg), (QPalette.ColorRole.Text, fg),
+                            (QPalette.ColorRole.ButtonText, fg), (QPalette.ColorRole.Highlight, accent),
+                            (QPalette.ColorRole.HighlightedText, '#ffffff' if light else '#102323'),
+                            (QPalette.ColorRole.ToolTipBase, panel), (QPalette.ColorRole.ToolTipText, fg)):
+            palette.setColor(role, QColor(color))
+        for role in (QPalette.ColorRole.Text, QPalette.ColorRole.WindowText, QPalette.ColorRole.ButtonText):
+            palette.setColor(QPalette.ColorGroup.Disabled, role, QColor(inactive_text))
+        app.setPalette(palette)
         self.setStyleSheet(f'''
-            QWidget {{ background: {bg}; color: {fg}; font-family: 'Segoe UI'; font-size: 13px; }}
+            QWidget {{ color: {fg}; font-family: 'Segoe UI'; font-size: 13px; }}
+            QMainWindow, QScrollArea, QScrollArea > QWidget > QWidget {{ background: {bg}; }}
+            QScrollArea {{ border: none; }}
+            QLabel, QCheckBox, QSlider {{ background: transparent; }}
             QLabel#brand {{ font-size: 30px; font-weight: 700; }}
-            QGroupBox QLabel, QGroupBox QCheckBox, QGroupBox QSlider {{ background: transparent; }}
-            QGroupBox {{ background: {panel}; border: 1px solid {border}; border-radius: 16px; margin-top: 12px; padding: 22px 16px 14px; font-weight: 600; }}
-            QGroupBox::title {{ subcontrol-origin: margin; left: 18px; }}
-            QComboBox, QSpinBox, QPushButton {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; padding: 9px; }}
-            QPushButton:hover {{ border-color: #52d8bc; }}
-            QPushButton#start {{ background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #52d8bc,stop:1 #62b9d8); color: #102323; font-size: 17px; font-weight: 700; }}
-            QWidget:disabled {{ color: #73818b; }}
-            QProgressBar {{ border: 0; background: {border}; border-radius: 3px; }}
-            QProgressBar::chunk {{ background: #52d8bc; border-radius: 3px; }}
-            QSlider::groove:horizontal {{ height: 5px; background: {border}; border-radius: 2px; }}
-            QSlider::handle:horizontal {{ background: #52d8bc; width: 15px; margin: -5px 0; border-radius: 7px; }}
-            QLabel#notice {{ padding: 14px; background: {panel}; border-radius: 10px; color: {'#405361' if light else '#a7b9c9'}; }}
-            QToolTip {{ color: {fg}; background: {panel}; }}
+            QGroupBox {{ background: {panel}; border: 1px solid {border}; border-radius: 16px; margin-top: 16px; padding: 24px 16px 16px; font-weight: 600; }}
+            QGroupBox::title {{ subcontrol-origin: margin; left: 18px; padding: 0 5px; color: {muted}; }}
+            QComboBox, QSpinBox, QPushButton {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; padding: 9px; min-height: 18px; }}
+            QComboBox, QSpinBox {{ padding-right: 28px; selection-background-color: {accent}; }}
+            QComboBox:hover, QSpinBox:hover, QPushButton:hover {{ border-color: {accent}; background: {hover}; }}
+            QComboBox:focus, QSpinBox:focus, QPushButton:focus {{ border: 1px solid {accent}; }}
+            QPushButton:pressed {{ background: {track}; }}
+            QComboBox::drop-down {{ subcontrol-origin: padding; subcontrol-position: top right; width: 26px; border: none; }}
+            QComboBox::down-arrow {{ image: url("{down}"); width: 12px; height: 12px; }}
+            QComboBox QAbstractItemView {{ background: {panel}; color: {fg}; border: 1px solid {border}; selection-background-color: {accent}; selection-color: {'#ffffff' if light else '#102323'}; padding: 5px; outline: 0; }}
+            QSpinBox::up-button {{ subcontrol-origin: border; subcontrol-position: top right; width: 24px; height: 19px; border: none; }}
+            QSpinBox::down-button {{ subcontrol-origin: border; subcontrol-position: bottom right; width: 24px; height: 19px; border: none; }}
+            QSpinBox::up-arrow {{ image: url("{up}"); width: 10px; height: 10px; }}
+            QSpinBox::down-arrow {{ image: url("{down}"); width: 10px; height: 10px; }}
+            QPushButton#start {{ background: {'#0f766e' if light else 'qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #52d8bc,stop:1 #62b9d8)'}; color: {'#ffffff' if light else '#102323'}; border: none; font-size: 17px; font-weight: 700; }}
+            QPushButton#start:hover {{ background: {'#115e59' if light else '#70e6cc'}; }}
+            QWidget:disabled {{ color: {inactive_text}; }}
+            QComboBox:disabled, QSpinBox:disabled, QPushButton:disabled {{ background: {inactive}; border-color: {track}; color: {inactive_text}; }}
+            QProgressBar {{ border: 0; background: {track}; border-radius: 3px; }}
+            QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
+            QSlider::groove:horizontal {{ height: 5px; background: {track}; border-radius: 2px; }}
+            QSlider::sub-page:horizontal {{ background: {accent}; border-radius: 2px; }}
+            QSlider::handle:horizontal {{ background: {accent}; border: 2px solid {panel}; width: 14px; margin: -6px 0; border-radius: 8px; }}
+            QSlider::handle:horizontal:disabled {{ background: #94a3b8; }}
+            QSlider::sub-page:horizontal:disabled {{ background: {track}; }}
+            QCheckBox {{ spacing: 8px; }}
+            QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid #8193a5; border-radius: 4px; background: {panel}; }}
+            QCheckBox::indicator:checked {{ background: {accent}; border-color: {accent}; image: url("{check}"); }}
+            QCheckBox::indicator:disabled {{ background: {inactive}; border-color: {track}; }}
+            QLabel#notice {{ padding: 16px; background: {'#e3f1ef' if light else panel}; border: 1px solid {'#c3ddd7' if light else border}; border-radius: 10px; color: {'#28574f' if light else muted}; }}
+            QToolTip {{ color: {fg}; background: {panel}; border: 1px solid {border}; padding: 6px; }}
         ''')
 
     def refresh(self):
