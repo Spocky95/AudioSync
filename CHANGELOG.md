@@ -2,6 +2,7 @@
 
 ## 0.1.1 — 2026-12-08
 
+- Nowa ikona dwóch słuchawek w oknie, zasobniku i EXE; osobna tożsamość paska zadań zamiast grupowania z Pythonem.
 - Uruchamianie przez `run.bat` nie pozostawia terminala w tle (pythonw).
 - Dodano `AudioSync.vbs` do uruchamiania kodu źródłowego bez okna konsoli.
 

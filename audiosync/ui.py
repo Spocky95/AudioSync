@@ -71,7 +71,7 @@ class MainWindow(QMainWindow):
         self.last_state = ''
         self.quitting = False
         self.setWindowTitle('AudioSync')
-        self.setWindowIcon(QIcon(asset('logo.svg')))
+        self.setWindowIcon(QIcon(asset('logo.ico')))
         self.resize(1060, 850)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)

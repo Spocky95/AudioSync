@@ -15,5 +15,6 @@ a = Analysis(['main.py'], pathex=[], binaries=binaries, datas=datas,
              runtime_hooks=[], excludes=['PySide6.QtWebEngineCore', 'PySide6.QtWebEngineWidgets', 'pytest'])
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='AudioSync',
-          debug=False, bootloader_ignore_signals=False, strip=False, upx=False, console=False)
+          debug=False, bootloader_ignore_signals=False, strip=False, upx=False, console=False,
+          icon='assets/logo.ico')
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='AudioSync')

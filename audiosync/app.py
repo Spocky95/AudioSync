@@ -5,14 +5,20 @@ from pathlib import Path
 import sys
 from PySide6.QtCore import QLockFile
 from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtGui import QIcon
 from .settings import SettingsManager
-from .ui import MainWindow
+from .ui import MainWindow, asset
 from .tray import SystemTrayManager
 
 
 def main():
+    if sys.platform == 'win32':
+        import ctypes
+        # Give source launches their own taskbar identity instead of Python's.
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('AudioSync.Desktop')
     app = QApplication(sys.argv)
     app.setApplicationName('AudioSync')
+    app.setWindowIcon(QIcon(asset('logo.ico')))
     app.setQuitOnLastWindowClosed(False)
     directory = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'AudioSync'
     directory.mkdir(parents=True, exist_ok=True)
