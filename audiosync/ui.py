@@ -262,13 +262,13 @@ class MainWindow(QMainWindow):
 
     def apply_theme(self):
         light = self.theme.currentIndex() == 1
-        bg, panel, fg, border = ('#f1f5f9', '#ffffff', '#1e293b', '#cbd5e1') if light else ('#101418', '#1b2229', '#ecf3f5', '#303c46')
+        bg, panel, fg, border = ('#f4eedf', '#fffaf0', '#342f28', '#d8ccb8') if light else ('#101418', '#1b2229', '#ecf3f5', '#303c46')
         accent = '#0f766e' if light else '#52d8bc'
-        muted = '#526477' if light else '#a7b9c9'
-        inactive = '#e9eef3' if light else '#202930'
-        inactive_text = '#778698' if light else '#73818b'
-        hover = '#edf7f6' if light else '#253740'
-        track = '#d7e1e9' if light else '#303c46'
+        muted = '#6e6252' if light else '#a7b9c9'
+        inactive = '#ece4d5' if light else '#202930'
+        inactive_text = '#8b7f6d' if light else '#73818b'
+        hover = '#f2ead8' if light else '#253740'
+        track = '#dfd4c1' if light else '#303c46'
         down = Path(asset('chevron-down.svg')).as_posix()
         up = Path(asset('chevron-up.svg')).as_posix()
         check = Path(asset('check.svg')).as_posix()
@@ -317,13 +317,13 @@ class MainWindow(QMainWindow):
             QSlider::groove:horizontal {{ height: 5px; background: {track}; border-radius: 2px; }}
             QSlider::sub-page:horizontal {{ background: {accent}; border-radius: 2px; }}
             QSlider::handle:horizontal {{ background: {accent}; border: 2px solid {panel}; width: 14px; margin: -6px 0; border-radius: 8px; }}
-            QSlider::handle:horizontal:disabled {{ background: #94a3b8; }}
+            QSlider::handle:horizontal:disabled {{ background: {'#ac9e88' if light else '#94a3b8'}; }}
             QSlider::sub-page:horizontal:disabled {{ background: {track}; }}
             QCheckBox {{ spacing: 8px; }}
-            QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid #8193a5; border-radius: 4px; background: {panel}; }}
+            QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid {'#9d8b72' if light else '#8193a5'}; border-radius: 4px; background: {panel}; }}
             QCheckBox::indicator:checked {{ background: {accent}; border-color: {accent}; image: url("{check}"); }}
             QCheckBox::indicator:disabled {{ background: {inactive}; border-color: {track}; }}
-            QLabel#notice {{ padding: 16px; background: {'#e3f1ef' if light else panel}; border: 1px solid {'#c3ddd7' if light else border}; border-radius: 10px; color: {'#28574f' if light else muted}; }}
+            QLabel#notice {{ padding: 16px; background: {'#eee5d2' if light else panel}; border: 1px solid {'#d8cbb1' if light else border}; border-radius: 10px; color: {'#62543f' if light else muted}; }}
             QToolTip {{ color: {fg}; background: {panel}; border: 1px solid {border}; padding: 6px; }}
         ''')
 

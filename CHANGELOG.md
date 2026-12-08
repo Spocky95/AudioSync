@@ -2,6 +2,7 @@
 
 ## 0.1.1 — 2026-12-08
 
+- Jasny motyw otrzymał cieplejszą, kremową paletę z kartami w kolorze kości słoniowej i beżowymi obramowaniami.
 - Przebudowany jasny motyw: białe karty, kontrastowe akcenty, spójne listy, pola liczbowe i checkboxy oraz jawna paleta Qt dla okien dialogowych.
 - Nowa ikona dwóch słuchawek w oknie, zasobniku i EXE; osobna tożsamość paska zadań zamiast grupowania z Pythonem.
 - Uruchamianie przez `run.bat` nie pozostawia terminala w tle (pythonw).
